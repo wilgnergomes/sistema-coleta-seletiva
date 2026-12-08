@@ -60,6 +60,15 @@ ou no Swagger.
 | 9 | `Pontos` → Cooperativa Verde Vida | Tentar inativar: `409` da RN05 com `Ver solicitações do ponto` | RF04, RN05 |
 | 10 | `Materiais`, `Operadores`, `Moradores` | Edição com confirmação, vínculos com limite, troca de ponto do operador, endereços do morador | RF03, RF05, RF07, RF01–RF02 |
 
+## Persistência e indicadores após reiniciar a API
+
+1. Use o banco de demonstração dedicado e inicie o backend com o perfil `demo`. Crie uma solicitação com dois materiais aceitos e anote o protocolo. No resumo gerencial, registre as contagens por situação e os totais por material e unidade.
+2. Como administrador, remova o vínculo Papel do Ecoponto Centro no banco recém-populado. Use o catálogo ou o detalhe administrativo do ponto para confirmar a remoção.
+3. Pare apenas a API. Mantenha o PostgreSQL e a configuração do banco. Inicie o backend novamente em `backend/` com `.\mvnw.cmd spring-boot:run`, com `SPRING_PROFILES_ACTIVE` sem o valor `demo`. O perfil padrão consulta os dados já gravados. O perfil `demo` recompõe vínculos fictícios ausentes a cada inicialização.
+4. Confira que o protocolo, os dois itens e o histórico da solicitação são iguais. Verifique que o vínculo continua ausente e que as contagens e os totais permanecem iguais, com as unidades separadas.
+
+**Evidência em 8 de dezembro de 2026.** A verificação via HTTP usou dois processos da API em sequência e o mesmo PostgreSQL 17.11 em contêiner temporário. A primeira execução carregou o perfil `demo`. Após a segunda, no perfil padrão, os detalhes completos da solicitação e do resumo gerencial eram iguais aos obtidos antes da parada. O vínculo removido continuou ausente.
+
 ## Evidências executadas
 
 ### Testes automatizados

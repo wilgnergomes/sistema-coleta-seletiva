@@ -61,7 +61,7 @@ Os resultados abaixo correspondem às execuções registradas nas referências d
 | Execução completa | Agendar, iniciar e concluir, conferindo quantidades efetivas e histórico. [Execução](backend/src/test/java/br/edu/ifs/coletaseletiva/integracao/ExecucaoIntegracaoTest.java) |
 | Cancelamento e situação final | Cancelar e confirmar que ação incompatível com a situação final retorna conflito. [Cancelamento](backend/src/test/java/br/edu/ifs/coletaseletiva/integracao/CancelamentoIntegracaoTest.java) |
 | Tentativa sem sucesso | Iniciar, registrar falha e agendar outra data preservando a tentativa. [Reagendamento](backend/src/test/java/br/edu/ifs/coletaseletiva/integracao/ReagendamentoIntegracaoTest.java) |
-| Persistência e indicadores | O teste de resumo verifica os totais e a separação de unidades. A validação em navegador registrada no roteiro não inclui o reinício da API. [Resumo gerencial](backend/src/test/java/br/edu/ifs/coletaseletiva/integracao/ResumoGerencialIntegracaoTest.java) · [Registro de progresso](frontend/docs/PROGRESSO_IMPLEMENTACAO.md#pendências-e-problemas-conhecidos) |
+| Persistência e indicadores | A API reiniciada no perfil padrão, com o mesmo PostgreSQL, preservou uma solicitação com dois itens e histórico, a remoção de um vínculo e os indicadores separados por unidade. [Procedimento e evidência do reinício](frontend/docs/ROTEIRO_DEMONSTRACAO.md#persistência-e-indicadores-após-reiniciar-a-api) |
 
 ## Execução e apresentação
 

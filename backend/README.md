@@ -337,6 +337,8 @@ Para carregar os dados fictícios de demonstração (hoje, 5 moradores do RF01, 
 
 Os scripts ficam em `src/main/resources/db/seed` e rodam a cada início do perfil, sem duplicar dados (ADR 0022). Sem o perfil, nenhum dado de demonstração é carregado. Para usar um morador como ator, consulte os ids em `GET /moradores` (cabeçalho `X-Perfil: ADMINISTRADOR`) e envie `X-Perfil: MORADOR` com `X-Usuario-Id` igual ao id.
 
+Para demonstrar a persistência, carregue o perfil `demo` na primeira execução e reinicie a API no perfil padrão, mantendo o mesmo banco. Assim o Flyway aplica as migrações sem recriar dados fictícios que foram removidos. Veja o [cenário de persistência e indicadores](../frontend/docs/ROTEIRO_DEMONSTRACAO.md#persistência-e-indicadores-após-reiniciar-a-api).
+
 ### 8. Encerrar os serviços
 
 - **API:** pressione `Ctrl+C` no terminal em que ela está rodando.
