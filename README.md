@@ -14,6 +14,8 @@ Sistema para conectar **moradores**, **pontos de coleta** e **operadores** respo
 Instruções de execução, configuração e documentação da API: veja o [README do backend](backend/README.md).
 Execução do aplicativo Web e demonstração: veja o [README do frontend](frontend/README.md).
 
+[Relatório de entrega](RELATORIO_ENTREGA.md) com o modelo de dados, as decisões e as evidências dos testes.
+
 ## Contribuindo
 
 Fluxo de trabalho da equipe (branches, commits e Pull Requests): veja o [CONTRIBUTING.md](CONTRIBUTING.md).
