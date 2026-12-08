@@ -65,7 +65,10 @@ Map<String, Object?> detalheJson(
 };
 
 ApiFalsa apiFormulario() => ApiFalsa()
-  ..quando('GET /moradores/3/enderecos', (_) => (200, [enderecoJson(7, 3), enderecoJson(8, 3, municipio: 'Aracaju')]))
+  ..quando(
+    'GET /moradores/3/enderecos',
+    (_) => (200, pagina([enderecoJson(7, 3), enderecoJson(8, 3, municipio: 'Aracaju')])),
+  )
   ..quando(
     'GET /materiais',
     (_) => (200, pagina([materialJson(1, 'Papel'), materialJson(6, 'Pilhas e baterias', unidade: 'UN')])),

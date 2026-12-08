@@ -130,7 +130,7 @@ void main() {
     testWidgets('morador entra pela demonstração e volta à rota pedida com cabeçalhos', (tester) async {
       api
         ..quando('GET /moradores/3', (_) => (200, moradorJson(3)))
-        ..quando('GET /moradores/3/enderecos', (_) => (200, [enderecoJson(7, 3)]));
+        ..quando('GET /moradores/3/enderecos', (_) => (200, pagina([enderecoJson(7, 3)])));
       definirTela(tester, computador);
       final d = dependencias(api);
       final rotas = await abrir(tester, d, '/morador/conta');

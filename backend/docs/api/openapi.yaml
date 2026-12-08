@@ -196,15 +196,18 @@ paths:
     get:
       tags: [Endereços]
       summary: Lista os endereços do morador (RF02)
+      description: Página ordenada pelo identificador do endereço.
       operationId: listarEnderecos
+      parameters:
+        - { $ref: '#/components/parameters/Page' }
+        - { $ref: '#/components/parameters/Size' }
       responses:
         '200':
-          description: Endereços do morador
+          description: Página de endereços do morador
           content:
             application/json:
-              schema:
-                type: array
-                items: { $ref: '#/components/schemas/Endereco' }
+              schema: { $ref: '#/components/schemas/PaginaEnderecos' }
+        '400': { $ref: '#/components/responses/Erro400' }
         '403': { $ref: '#/components/responses/Erro403' }
         '404': { $ref: '#/components/responses/Erro404' }
         '500': { $ref: '#/components/responses/Erro500' }
@@ -1134,6 +1137,13 @@ components:
         tamanho: { type: integer, minimum: 0, maximum: 100 }
         totalElementos: { type: integer, format: int64, minimum: 0 }
         totalPaginas: { type: integer, minimum: 0 }
+    PaginaEnderecos:
+      allOf:
+        - $ref: '#/components/schemas/PaginaBase'
+        - type: object
+          required: [conteudo]
+          properties:
+            conteudo: { type: array, items: { $ref: '#/components/schemas/Endereco' } }
     PaginaMoradores:
       allOf:
         - $ref: '#/components/schemas/PaginaBase'

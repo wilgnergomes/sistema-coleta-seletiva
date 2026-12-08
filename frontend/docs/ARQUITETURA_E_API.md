@@ -71,7 +71,7 @@ Use `APP_MODE=demo` para compilar a entrada de simulação em desenvolvimento ou
 | `GET /moradores/{id}` | M próprio / A | — | `200` · `MoradorDTO` |
 | `PUT /moradores/{id}` | M próprio / A | `MoradorForm` | `200` · `MoradorDTO` |
 | `POST /moradores/{moradorId}/enderecos` | M próprio / A | `EnderecoForm` | `201` · `EnderecoDTO` |
-| `GET /moradores/{moradorId}/enderecos` | M próprio / A | — | `200` · `List<EnderecoDTO>` |
+| `GET /moradores/{moradorId}/enderecos` | M próprio / A | `page` e `size` (até 100) | `200` · `Pagina<EnderecoDTO>` |
 | `PUT /moradores/{moradorId}/enderecos/{id}` | M próprio / A | `EnderecoForm` | `200` · `EnderecoDTO` |
 | `POST /materiais` | A | `MaterialForm` | `201` · `MaterialDTO` |
 | `GET /materiais` | P / A | `situacao` só para A, `page`, `size` | `200` · `Pagina<MaterialDTO>` |

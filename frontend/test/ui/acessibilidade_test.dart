@@ -35,7 +35,7 @@ ApiFalsa apiCompleta() => ApiFalsa()
     (_) => (200, pontoJson(4, 'Cooperativa Verde Vida', materiais: [vinculoJson(1, 'Papel')])),
   )
   ..quando('GET /moradores/3', (_) => (200, moradorJson(3)))
-  ..quando('GET /moradores/3/enderecos', (_) => (200, [enderecoJson(7, 3)]))
+  ..quando('GET /moradores/3/enderecos', (_) => (200, pagina([enderecoJson(7, 3)])))
   ..quando('GET /solicitacoes', (_) => (200, pagina([])))
   ..quando('GET /solicitacoes/5', (_) => (200, detalheJson(5)));
 

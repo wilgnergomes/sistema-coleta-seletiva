@@ -17,6 +17,9 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.PageRequest;
+
 import java.util.List;
 import java.util.Optional;
 
@@ -100,9 +103,10 @@ class EnderecoServiceTest {
                 .municipio("C").uf("SE").cep("49400000").build();
         Endereco dois = Endereco.builder().id(11).morador(maria).logradouro("D").numero("S/N").bairro("E")
                 .municipio("F").uf("SE").cep("49400001").build();
-        when(repository.findByMoradorIdOrderById(1)).thenReturn(List.of(um, dois));
+        var pagina = PageRequest.of(0, 20);
+        when(repository.findByMoradorIdOrderById(1, pagina)).thenReturn(new PageImpl<>(List.of(um, dois), pagina, 2));
 
-        List<EnderecoDTO> enderecos = service.listar(ADMINISTRADOR, 1);
+        List<EnderecoDTO> enderecos = service.listar(ADMINISTRADOR, 1, 0, 20).conteudo();
 
         assertEquals(2, enderecos.size());
         assertEquals(10, enderecos.get(0).id());

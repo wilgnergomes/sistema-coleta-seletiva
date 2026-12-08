@@ -127,7 +127,11 @@ void main() {
       ..quando('GET /moradores/3', (_) => (200, moradorJson(3)))
       ..quando(
         'GET /moradores/3/enderecos',
-        (_) => (200, [enderecoJson(7, 3), enderecoJson(8, 3, municipio: 'Aracaju')]),
+        (r) => switch (r.url.queryParameters['page']) {
+          '0' => (200, pagina([enderecoJson(7, 3)], tamanho: 1, total: 2)),
+          '1' => (200, pagina([enderecoJson(8, 3, municipio: 'Aracaju')], pagina: 1, tamanho: 1, total: 2)),
+          _ => (400, null),
+        },
       )
       ..quando('GET /materiais', (_) => (200, pagina([materialJson(1, 'Papel')])))
       ..quando('GET /solicitacoes', (_) => (200, pagina([])));
@@ -144,6 +148,9 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Pontos em Aracaju'), findsOneWidget);
     expect(find.text('Carregando endereços…'), findsNothing);
-    expect(api.chamadas('GET /moradores/3/enderecos'), hasLength(1));
+    expect(api.chamadas('GET /moradores/3/enderecos').map((r) => r.url.queryParameters), [
+      {'page': '0', 'size': '100'},
+      {'page': '1', 'size': '100'},
+    ]);
   });
 }

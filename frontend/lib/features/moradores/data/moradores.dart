@@ -73,8 +73,20 @@ class RepositorioMoradores {
     Morador.deJson,
   );
 
-  Future<List<EnderecoMorador>> enderecos(int moradorId) async =>
-      comoLista(await _api.get('/moradores/$moradorId/enderecos', acesso: Acesso.ator), EnderecoMorador.deJson);
+  Future<List<EnderecoMorador>> enderecos(int moradorId) async {
+    final enderecos = <EnderecoMorador>[];
+    var numero = 0;
+    Pagina<EnderecoMorador> pagina;
+    do {
+      pagina = Pagina.deJson(
+        await _api.get('/moradores/$moradorId/enderecos', query: {'page': numero, 'size': 100}, acesso: Acesso.ator),
+        EnderecoMorador.deJson,
+      );
+      enderecos.addAll(pagina.conteudo);
+      numero++;
+    } while (pagina.temProxima);
+    return enderecos;
+  }
 
   Future<EnderecoMorador> criarEndereco(int moradorId, Endereco endereco) async =>
       EnderecoMorador.deJson(comoMapa(await _api.post('/moradores/$moradorId/enderecos', corpo: endereco.paraJson())));

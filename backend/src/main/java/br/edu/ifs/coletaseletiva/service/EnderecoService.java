@@ -2,6 +2,7 @@ package br.edu.ifs.coletaseletiva.service;
 
 import br.edu.ifs.coletaseletiva.config.Ator;
 import br.edu.ifs.coletaseletiva.dto.EnderecoDTO;
+import br.edu.ifs.coletaseletiva.dto.Pagina;
 import br.edu.ifs.coletaseletiva.entity.Endereco;
 import br.edu.ifs.coletaseletiva.entity.Morador;
 import br.edu.ifs.coletaseletiva.exception.NaoEncontradoException;
@@ -10,10 +11,9 @@ import br.edu.ifs.coletaseletiva.mapper.EnderecoMapper;
 import br.edu.ifs.coletaseletiva.repository.EnderecoRepository;
 import br.edu.ifs.coletaseletiva.repository.MoradorRepository;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
-import java.util.List;
 
 @Service
 @RequiredArgsConstructor
@@ -32,11 +32,10 @@ public class EnderecoService {
     }
 
     @Transactional(readOnly = true)
-    public List<EnderecoDTO> listar(Ator ator, Integer moradorId) {
+    public Pagina<EnderecoDTO> listar(Ator ator, Integer moradorId, int page, int size) {
         moradorAutorizado(ator, moradorId);
-        return repository.findByMoradorIdOrderById(moradorId).stream()
-                .map(mapper::paraDTO)
-                .toList();
+        return Pagina.de(repository.findByMoradorIdOrderById(moradorId, PageRequest.of(page, size))
+                .map(mapper::paraDTO));
     }
 
     @Transactional

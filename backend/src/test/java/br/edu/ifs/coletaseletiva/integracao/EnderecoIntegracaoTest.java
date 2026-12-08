@@ -35,10 +35,10 @@ class EnderecoIntegracaoTest extends IntegracaoBase {
 
         mockMvc.perform(get("/moradores/" + morador + "/enderecos").header("X-Perfil", ADMIN))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.length()").value(1))
-                .andExpect(jsonPath("$[0].id").value(id))
-                .andExpect(jsonPath("$[0].moradorId").value(morador))
-                .andExpect(jsonPath("$[0].numero").value("S/N"));
+                .andExpect(jsonPath("$.conteudo.length()").value(1))
+                .andExpect(jsonPath("$.conteudo[0].id").value(id))
+                .andExpect(jsonPath("$.conteudo[0].moradorId").value(morador))
+                .andExpect(jsonPath("$.conteudo[0].numero").value("S/N"));
         assertEquals(0, jdbc.queryForObject(
                 "SELECT COUNT(*) FROM coleta.end_endereco WHERE end_tx_complemento IS NOT NULL", Integer.class));
     }
@@ -52,11 +52,21 @@ class EnderecoIntegracaoTest extends IntegracaoBase {
         novoEndereco(joao, corpo("Rua C", "3", null));
 
         mockMvc.perform(get("/moradores/" + maria + "/enderecos").header("X-Perfil", ADMIN))
-                .andExpect(jsonPath("$.length()").value(2))
-                .andExpect(jsonPath("$[0].id").value(e1))
-                .andExpect(jsonPath("$[1].id").value(e2));
+                .andExpect(jsonPath("$.conteudo.length()").value(2))
+                .andExpect(jsonPath("$.conteudo[0].id").value(e1))
+                .andExpect(jsonPath("$.conteudo[1].id").value(e2));
+        mockMvc.perform(get("/moradores/" + maria + "/enderecos?page=1&size=1").header("X-Perfil", ADMIN))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.pagina").value(1))
+                .andExpect(jsonPath("$.tamanho").value(1))
+                .andExpect(jsonPath("$.totalElementos").value(2))
+                .andExpect(jsonPath("$.totalPaginas").value(2))
+                .andExpect(jsonPath("$.conteudo[0].id").value(e2))
+                .andExpect(jsonPath("$.conteudo.length()").value(1));
+        mockMvc.perform(get("/moradores/" + maria + "/enderecos?size=101").header("X-Perfil", ADMIN))
+                .andExpect(status().isBadRequest());
         mockMvc.perform(get("/moradores/" + joao + "/enderecos").header("X-Perfil", ADMIN))
-                .andExpect(jsonPath("$.length()").value(1));
+                .andExpect(jsonPath("$.conteudo.length()").value(1));
     }
 
     @Test

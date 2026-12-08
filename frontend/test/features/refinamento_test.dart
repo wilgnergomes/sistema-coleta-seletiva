@@ -27,7 +27,7 @@ ApiFalsa apiPublica() => ApiFalsa()
   )
   ..quando('GET /pontos-coleta', (_) => (200, pagina([pontoJson(4, 'Cooperativa Verde Vida')])))
   ..quando('GET /moradores/3', (_) => (200, moradorJson(3)))
-  ..quando('GET /moradores/3/enderecos', (_) => (200, [enderecoJson(7, 3)]))
+  ..quando('GET /moradores/3/enderecos', (_) => (200, pagina([enderecoJson(7, 3)])))
   ..quando('GET /solicitacoes', (_) => (200, pagina([])));
 
 Future<GoRouter> abrir(

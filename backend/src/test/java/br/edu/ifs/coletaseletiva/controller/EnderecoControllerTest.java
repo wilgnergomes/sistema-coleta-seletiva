@@ -2,6 +2,7 @@ package br.edu.ifs.coletaseletiva.controller;
 
 import br.edu.ifs.coletaseletiva.config.Ator;
 import br.edu.ifs.coletaseletiva.dto.EnderecoDTO;
+import br.edu.ifs.coletaseletiva.dto.Pagina;
 import br.edu.ifs.coletaseletiva.enumeration.Perfil;
 import br.edu.ifs.coletaseletiva.exception.AcessoNegadoException;
 import br.edu.ifs.coletaseletiva.exception.NaoEncontradoException;
@@ -111,20 +112,20 @@ class EnderecoControllerTest {
     }
 
     @Test
-    void rf02_getListaDevolveArray() throws Exception {
-        when(service.listar(ADMINISTRADOR, 1)).thenReturn(List.of(endereco()));
+    void rf02_getListaDevolvePagina() throws Exception {
+        when(service.listar(ADMINISTRADOR, 1, 0, 20)).thenReturn(new Pagina<>(List.of(endereco()), 0, 20, 1, 1));
 
         mockMvc.perform(get("/moradores/1/enderecos").header("X-Perfil", "ADMINISTRADOR"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.length()").value(1))
-                .andExpect(jsonPath("$[0].cep").value("49400000"));
+                .andExpect(jsonPath("$.conteudo.length()").value(1))
+                .andExpect(jsonPath("$.conteudo[0].cep").value("49400000"));
     }
 
     @Test
     void rf02_getSemPermissaoRetorna403EMoradorInexistenteRetorna404() throws Exception {
-        when(service.listar(new Ator(Perfil.MORADOR, 2), 1))
+        when(service.listar(new Ator(Perfil.MORADOR, 2), 1, 0, 20))
                 .thenThrow(new AcessoNegadoException("erro.morador.acesso-proprio-cadastro"));
-        when(service.listar(ADMINISTRADOR, 99)).thenThrow(new NaoEncontradoException("erro.morador.nao-encontrado"));
+        when(service.listar(ADMINISTRADOR, 99, 0, 20)).thenThrow(new NaoEncontradoException("erro.morador.nao-encontrado"));
 
         mockMvc.perform(get("/moradores/1/enderecos").header("X-Perfil", "MORADOR").header("X-Usuario-Id", "2"))
                 .andExpect(status().isForbidden())
