@@ -112,7 +112,7 @@ Para **executar a API**:
 
 Para **executar os testes automatizados** (`mvnw clean verify`), o **Docker em execução é necessário nas duas opções**, porque os testes de integração sobem o próprio PostgreSQL com Testcontainers (veja o [passo 6](#6-executar-os-testes-automatizados)).
 
-O projeto é desenvolvido e testado com o **PostgreSQL 17**, a mesma versão usada pelo `compose.yaml` e pelos testes; prefira essa versão. Não é necessário instalar o Maven: o projeto inclui o *wrapper* (`mvnw` / `mvnw.cmd`).
+O **PostgreSQL 17** é a versão de referência do `compose.yaml` e dos testes automatizados. Para quem já tem o PostgreSQL 18 instalado, o fluxo de criação, consulta e reinício da API também foi verificado com **PostgreSQL 18.6** em banco descartável. A porta de uma instalação local costuma ser `5432`. A opção Docker deste repositório usa `5433` no computador quando configurada pelo `.env.example`. Não é necessário instalar o Maven: o projeto inclui o *wrapper* (`mvnw` / `mvnw.cmd`).
 
 Para conferir o ambiente:
 
@@ -173,7 +173,9 @@ O [pgAdmin](https://www.pgadmin.org/download/), interface gráfica opcional, cos
 ```bash
 # Windows (PowerShell como administrador; o nome do serviço depende da versão instalada)
 Get-Service postgresql*
+# Execute apenas a linha correspondente ao nome retornado:
 Start-Service postgresql-x64-17
+# Start-Service postgresql-x64-18
 
 # Linux (systemd)
 sudo systemctl start postgresql
@@ -342,7 +344,7 @@ Para demonstrar a persistência, carregue o perfil `demo` na primeira execução
 ### 8. Encerrar os serviços
 
 - **API:** pressione `Ctrl+C` no terminal em que ela está rodando.
-- **PostgreSQL instalado no computador:** não precisa ser parado; se quiser, pare o serviço (`Stop-Service postgresql-x64-17` no Windows, `sudo systemctl stop postgresql` no Linux ou `brew services stop postgresql@17` no macOS). Os dados são mantidos.
+- **PostgreSQL instalado no computador:** não precisa ser parado; se quiser, pare o serviço (`Stop-Service postgresql-x64-17` ou `Stop-Service postgresql-x64-18` no Windows, conforme o serviço instalado, `sudo systemctl stop postgresql` no Linux ou `brew services stop postgresql@17` no macOS). Os dados são mantidos.
 - **PostgreSQL com Docker:** `docker compose stop` (os dados são mantidos).
 
 ## Configuração
