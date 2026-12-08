@@ -8,10 +8,12 @@ import '../../../ui/compartilhado/material_visual.dart';
 import '../data/solicitacoes.dart';
 import '../../../ui/compartilhado/superficie.dart';
 
+typedef DadosConclusao = ({Map<int, Quantidade> efetivas, String motivo});
+
 /// Conclusão (RF13, RN02): uma quantidade efetiva explícita para cada item
 /// gravado, não negativa, com pelo menos uma positiva e `UN` inteira.
-Future<Map<int, Quantidade>?> pedirQuantidadesEfetivas(BuildContext context, SolicitacaoDetalhe detalhe) {
-  return abrirFormulario<Map<int, Quantidade>>(
+Future<DadosConclusao?> pedirConclusao(BuildContext context, SolicitacaoDetalhe detalhe) {
+  return abrirFormulario<DadosConclusao>(
     context,
     titulo: 'Concluir recolhimento',
     construir: (_) => _FormularioConclusao(detalhe: detalhe),
@@ -30,6 +32,7 @@ class _FormularioConclusao extends StatefulWidget {
 class _FormularioConclusaoState extends State<_FormularioConclusao> {
   final _form = GlobalKey<FormState>();
   late final _campos = {for (final i in widget.detalhe.itens) i.materialId: TextEditingController()};
+  final _motivo = TextEditingController();
   String? _erroGeral;
 
   @override
@@ -37,6 +40,7 @@ class _FormularioConclusaoState extends State<_FormularioConclusao> {
     for (final c in _campos.values) {
       c.dispose();
     }
+    _motivo.dispose();
     super.dispose();
   }
 
@@ -50,7 +54,7 @@ class _FormularioConclusaoState extends State<_FormularioConclusao> {
       setState(() => _erroGeral = 'Informe pelo menos uma quantidade recolhida maior que zero.');
       return;
     }
-    Navigator.of(context).pop(valores);
+    Navigator.of(context).pop((efetivas: valores, motivo: _motivo.text.trim()));
   }
 
   @override
@@ -90,6 +94,7 @@ class _FormularioConclusaoState extends State<_FormularioConclusao> {
                   ),
                 ],
               ),
+            CampoTexto(controlador: _motivo, rotulo: 'Motivo', obrigatorio: true, limite: 500, linhas: 2),
             if (_erroGeral != null)
               Semantics(
                 liveRegion: true,

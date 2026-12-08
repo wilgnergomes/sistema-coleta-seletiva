@@ -108,9 +108,10 @@ void main() {
     await tester.tap(find.text('20'));
     await tester.tap(find.text('OK'));
     await tester.pumpAndSettle();
+    await tester.enterText(find.widgetWithText(TextFormField, 'Motivo *'), 'Disponibilidade confirmada');
     await tester.tap(botao('Agendar', tipo: FilledButton).last);
     await tester.pumpAndSettle();
-    expect(corpo, {'dataHora': '2026-11-20T12:00:00.000Z', 'versao': 2});
+    expect(corpo, {'dataHora': '2026-11-20T12:00:00.000Z', 'motivo': 'Disponibilidade confirmada', 'versao': 2});
     expect(find.text('Recolhimento agendado.'), findsOneWidget);
     expect(find.text('Agendada'), findsWidgets);
   });
@@ -253,7 +254,7 @@ void main() {
       await tester.pumpAndSettle();
     }
 
-    testWidgets('iniciar pede confirmação e envia só a versão', (tester) async {
+    testWidgets('iniciar exige motivo e envia a versão', (tester) async {
       Map<String, Object?>? corpo;
       final c = Cenario(
         ApiFalsa()
@@ -269,7 +270,12 @@ void main() {
       expect(find.textContaining('Agendado para 20/11/2026 09:00'), findsOneWidget);
       await tester.tap(botao('Iniciar recolhimento', tipo: FilledButton).last);
       await tester.pumpAndSettle();
-      expect(corpo, {'versao': 4});
+      expect(find.text('Informe motivo.'), findsOneWidget);
+      expect(c.api.chamadas('POST /solicitacoes/3/inicio'), isEmpty);
+      await tester.enterText(find.widgetWithText(TextFormField, 'Motivo *'), 'Equipe no local');
+      await tester.tap(botao('Iniciar recolhimento', tipo: FilledButton).last);
+      await tester.pumpAndSettle();
+      expect(corpo, {'motivo': 'Equipe no local', 'versao': 4});
       expect(botao('Concluir recolhimento'), findsOneWidget);
     });
 
@@ -289,6 +295,7 @@ void main() {
       final papel = find.widgetWithText(TextFormField, 'Papel recolhido (kg) *');
       final pilhas = find.widgetWithText(TextFormField, 'Pilhas e baterias recolhido (un.) *');
       final confirmar = botao('Concluir recolhimento', tipo: FilledButton).last;
+      await tester.enterText(find.widgetWithText(TextFormField, 'Motivo *'), 'Materiais conferidos');
 
       await tester.tap(confirmar);
       await tester.pumpAndSettle();
@@ -312,6 +319,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(corpo, {
         'versao': 5,
+        'motivo': 'Materiais conferidos',
         'itens': [
           {'materialId': 1, 'quantidadeEfetiva': 11.125},
           {'materialId': 6, 'quantidadeEfetiva': 0},
@@ -391,6 +399,7 @@ void main() {
       await abrirPainel(tester, c);
       await tester.tap(botao('Iniciar recolhimento'));
       await tester.pumpAndSettle();
+      await tester.enterText(find.widgetWithText(TextFormField, 'Motivo *'), 'Equipe no local');
       await tester.tap(botao('Iniciar recolhimento', tipo: FilledButton).last);
       await tester.pumpAndSettle();
       expect(find.textContaining('A solicitação foi alterada.'), findsOneWidget);

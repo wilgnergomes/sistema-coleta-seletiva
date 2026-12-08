@@ -84,7 +84,7 @@ class RecusaIntegracaoTest extends IntegracaoBase {
         String dataHora = OffsetDateTime.now().plusDays(2).truncatedTo(ChronoUnit.SECONDS).toString();
         return mockMvc.perform(post("/solicitacoes/" + solicitacao + "/agendamento").header("X-Perfil", "OPERADOR")
                 .header("X-Usuario-Id", String.valueOf(operadorA)).contentType(MediaType.APPLICATION_JSON)
-                .content("{\"dataHora\": \"" + dataHora + "\", \"versao\": " + versao + "}"));
+                .content("{\"dataHora\": \"" + dataHora + "\", \"motivo\": \"Disponibilidade confirmada\", \"versao\": " + versao + "}"));
     }
 
     private String situacaoNoBanco() {

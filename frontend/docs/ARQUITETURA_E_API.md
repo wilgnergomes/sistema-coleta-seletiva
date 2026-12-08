@@ -94,7 +94,7 @@ Use `APP_MODE=demo` para compilar a entrada de simulação em desenvolvimento ou
 | `POST /solicitacoes/{id}/agendamento` | O do ponto | `AgendamentoForm` | `200` · `SolicitacaoDetalheDTO` |
 | `POST /solicitacoes/{id}/recusa` | O do ponto | `MotivoForm` | `200` · `SolicitacaoDetalheDTO` |
 | `POST /solicitacoes/{id}/cancelamento` | M próprio / O do ponto | `MotivoForm` | `200` · `SolicitacaoDetalheDTO` |
-| `POST /solicitacoes/{id}/inicio` | O do ponto | `VersaoForm` | `200` · `SolicitacaoDetalheDTO` |
+| `POST /solicitacoes/{id}/inicio` | O do ponto | `MotivoForm` | `200` · `SolicitacaoDetalheDTO` |
 | `POST /solicitacoes/{id}/conclusao` | O do ponto | `ConclusaoForm` | `200` · `SolicitacaoDetalheDTO` |
 | `POST /solicitacoes/{id}/reagendamento` | O do ponto | `ReagendamentoForm` | `200` · `SolicitacaoDetalheDTO` |
 | `POST /solicitacoes/{id}/falha` | O do ponto | `FalhaForm` | `200` · `SolicitacaoDetalheDTO` |
@@ -129,10 +129,9 @@ Os nomes abaixo são chaves JSON. Campos sem marca de opcional são obrigatório
 | `SolicitacaoEntrada` · `SolicitacaoForm` | `pontoId`, `enderecoId` próprio, `observacoes` opcional até 500 e `itens` com ao menos um `ItemEntrada`. Morador vem do ator. |
 | `SolicitacaoCorrecao` · `SolicitacaoCorrecaoForm` | `enderecoId`, `observacoes` opcional até 500, `itens` e `versao` não negativa. Ponto vem do registro. |
 | `ItemEntrada` · `ItemForm` | `materialId`, `quantidadeEstimada` numérica positiva com até 9 dígitos inteiros e 3 decimais. `UN` exige inteiro, material único e limite do vínculo respeitado. |
-| `VersaoEntrada` · `VersaoForm` | `versao` inteira a partir de 0, obtida da última leitura do detalhe. |
-| `AgendamentoEntrada` · `AgendamentoForm` | `dataHora` ISO-8601 com offset, `versao`. A data é estritamente futura. |
+| `AgendamentoEntrada` · `AgendamentoForm` | `dataHora` ISO-8601 com offset, `motivo` obrigatório e `versao`. A data é estritamente futura. |
 | `MotivoEntrada` · `MotivoForm` | `motivo` com conteúdo e até 500, `versao`. |
-| `ConclusaoEntrada` · `ConclusaoForm` / `ItemConclusaoForm` | `versao`, `itens` com uma entrada por item já gravado. Cada entrada contém `materialId` e `quantidadeEfetiva` numérica não negativa, com até 9 dígitos inteiros e 3 decimais. Uma positiva no mínimo, `UN` inteira pela unidade copiada. |
+| `ConclusaoEntrada` · `ConclusaoForm` / `ItemConclusaoForm` | `versao`, `motivo` obrigatório e `itens` com uma entrada por item já gravado. Cada entrada contém `materialId` e `quantidadeEfetiva` numérica não negativa, com até 9 dígitos inteiros e 3 decimais. Uma positiva no mínimo, `UN` inteira pela unidade copiada. |
 | `ReagendamentoEntrada` · `ReagendamentoForm` | `dataHora` futura, `motivo` com conteúdo até 500, `versao`. Deve mudar o instante marcado. |
 | `FalhaEntrada` · `FalhaForm` | `motivo`, `informacoesTentativa` com conteúdo até 500 cada, `dataHora` futura, `versao`. O instante pode coincidir com o agendamento anterior. |
 
@@ -164,7 +163,7 @@ Na página de ponto, mantenha os vínculos como dados cadastrados. Para o formul
 | `SOLICITADA` | `POST /agendamento` | O do ponto | `AGENDADA` | `dataHora` futura. Histórico guarda a data marcada. |
 | `SOLICITADA` | `POST /recusa` | O do ponto | `RECUSADA` | `motivo` obrigatório. |
 | `SOLICITADA`, `AGENDADA` | `POST /cancelamento` | M próprio / O do ponto | `CANCELADA` | `motivo` obrigatório. Preserva agendamento se existia. |
-| `AGENDADA` | `POST /inicio` | O do ponto | `EM_RECOLHIMENTO` | Apenas a versão. O serviço aceita início antes do horário agendado. |
+| `AGENDADA` | `POST /inicio` | O do ponto | `EM_RECOLHIMENTO` | Versão e motivo obrigatório. O serviço aceita início antes do horário agendado. |
 | `AGENDADA` | `POST /reagendamento` | O do ponto | `AGENDADA` | `dataHora` futura e diferente em instante, `motivo`. Histórico registra a nova data e mantém as anteriores. |
 | `EM_RECOLHIMENTO` | `POST /conclusao` | O do ponto | `CONCLUIDA` | `itens` com efetivas explícitas, uma por material do pedido. Data da conclusão e responsável são do servidor. |
 | `EM_RECOLHIMENTO` | `POST /falha` | O do ponto | `AGENDADA` | `motivo`, `informacoesTentativa` e `dataHora` futura. Pode coincidir com o instante previamente marcado. |

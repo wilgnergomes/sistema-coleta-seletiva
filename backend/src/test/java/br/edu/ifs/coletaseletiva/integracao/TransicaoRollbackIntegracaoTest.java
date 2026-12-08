@@ -73,7 +73,7 @@ class TransicaoRollbackIntegracaoTest extends IntegracaoBase {
     void rf10_falhaNaGravacaoDoHistoricoDesfazAMudancaDeSituacaoDoAgendamento() throws Exception {
         String dataHora = OffsetDateTime.now().plusDays(2).truncatedTo(ChronoUnit.SECONDS).toString();
 
-        acao("agendamento", "{\"dataHora\": \"" + dataHora + "\", \"versao\": 0}")
+        acao("agendamento", "{\"dataHora\": \"" + dataHora + "\", \"motivo\": \"Disponibilidade confirmada\", \"versao\": 0}")
                 .andExpect(status().isInternalServerError())
                 .andExpect(jsonPath("$.codigo").value("ERRO_INTERNO"));
 
@@ -102,7 +102,7 @@ class TransicaoRollbackIntegracaoTest extends IntegracaoBase {
     void rf13_falhaNaGravacaoDoHistoricoDesfazOInicio() throws Exception {
         jdbc.update("UPDATE coleta.sol_solicitacao SET sol_tx_situacao = 'AGENDADA' WHERE sol_nr_id = ?", solicitacao);
 
-        acao("inicio", "{\"versao\": 0}")
+        acao("inicio", "{\"motivo\": \"Equipe no local\", \"versao\": 0}")
                 .andExpect(status().isInternalServerError())
                 .andExpect(jsonPath("$.codigo").value("ERRO_INTERNO"));
 
@@ -120,7 +120,7 @@ class TransicaoRollbackIntegracaoTest extends IntegracaoBase {
         int material = jdbc.queryForObject("SELECT mat_nr_id FROM coleta.iso_item_solicitacao WHERE sol_nr_id = ?",
                 Integer.class, solicitacao);
 
-        acao("conclusao", "{\"itens\": [{\"materialId\": " + material + ", \"quantidadeEfetiva\": 1.5}], \"versao\": 0}")
+        acao("conclusao", "{\"itens\": [{\"materialId\": " + material + ", \"quantidadeEfetiva\": 1.5}], \"motivo\": \"Materiais conferidos\", \"versao\": 0}")
                 .andExpect(status().isInternalServerError())
                 .andExpect(jsonPath("$.codigo").value("ERRO_INTERNO"));
 

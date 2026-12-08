@@ -113,7 +113,7 @@ A listagem de endereços aplica o contrato de paginação do ADR 0018. O teste d
 
 ## Registro do motivo no histórico (RN03)
 
-Agendar, iniciar e concluir gravam um motivo gerado pelo sistema no idioma da requisição. Recusa, cancelamento, reagendamento e falha guardam a justificativa informada pelo ator. A criação é o registro inicial, sem situação anterior. Registros antigos e dados fictícios preexistentes podem ter motivo vazio.
+As sete ações de transição exigem e gravam a justificativa informada pelo ator. O motivo tem até 500 caracteres e é registrado junto com a mudança de situação. A criação é o registro inicial, sem situação anterior. Registros antigos e dados fictícios preexistentes podem ter motivo vazio.
 
 Validação em 8 de dezembro de 2026 com `mvn verify`. A suíte executou 575 testes, sem falhas, erros ou testes ignorados.
 

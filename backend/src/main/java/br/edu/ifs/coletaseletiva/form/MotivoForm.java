@@ -10,8 +10,8 @@ import static br.edu.ifs.coletaseletiva.config.OpenApiConfig.MOTIVO_DESCRICAO;
 import static br.edu.ifs.coletaseletiva.config.OpenApiConfig.VERSAO_DESCRICAO;
 
 /**
- * Corpo das ações que exigem justificativa (schema {@code MotivoEntrada} do contrato): a recusa (RF11) e, depois,
- * o cancelamento (RF12). Texto ausente, vazio ou só com espaços não é justificativa (400 no campo {@code motivo}).
+ * Corpo das ações que exigem justificativa (schema {@code MotivoEntrada} do contrato): recusa (RF11),
+ * cancelamento (RF12) e início do recolhimento (RF13). Texto ausente, vazio ou só com espaços não é justificativa (400 no campo {@code motivo}).
  * O motivo é guardado sem os espaços das pontas. Quem é o responsável do histórico não vem daqui: sai do ator.
  */
 public record MotivoForm(

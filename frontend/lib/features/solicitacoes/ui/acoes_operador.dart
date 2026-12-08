@@ -6,7 +6,6 @@ import '../../../ui/compartilhado/estados.dart';
 import '../data/solicitacoes.dart';
 import 'componentes_solicitacao.dart';
 import 'formulario_conclusao.dart';
-import '../../../ui/compartilhado/dialogos.dart';
 import 'formularios_acao.dart';
 import 'view_models.dart';
 import '../../../ui/compartilhado/superficie.dart';
@@ -49,10 +48,11 @@ class AcoesOperador extends StatelessWidget {
         titulo: 'Agendar recolhimento',
         descricao: 'Escolha quando o recolhimento de ${d.protocolo} será feito.',
         rotuloAcao: 'Agendar',
+        pedirMotivo: true,
         agora: agora,
       );
       if (dados == null) return;
-      await _executar((a) => repo.agendar(a.id, dados.instante, a.versao), 'Recolhimento agendado.');
+      await _executar((a) => repo.agendar(a.id, dados.instante, dados.motivo!, a.versao), 'Recolhimento agendado.');
     });
     final recusar = AcaoOperador('Recusar', Icons.block, (context) async {
       final motivo = await pedirMotivo(
@@ -77,16 +77,16 @@ class AcoesOperador extends StatelessWidget {
       await _executar((a) => repo.cancelar(a.id, motivo, a.versao), 'Solicitação cancelada.');
     });
     final iniciar = AcaoOperador('Iniciar recolhimento', Icons.play_arrow_outlined, principal: true, (context) async {
-      final ok = await confirmar(
+      final motivo = await pedirMotivo(
         context,
         titulo: 'Iniciar recolhimento',
-        mensagem:
+        descricao:
             'Confirme o início do recolhimento de ${d.protocolo}.'
             '${d.agendadaPara == null ? '' : ' Agendado para ${fuso.dataHora(d.agendadaPara!)}.'}',
         rotuloAcao: 'Iniciar recolhimento',
       );
-      if (!ok) return;
-      await _executar((a) => repo.iniciar(a.id, a.versao), 'Recolhimento iniciado.');
+      if (motivo == null) return;
+      await _executar((a) => repo.iniciar(a.id, motivo, a.versao), 'Recolhimento iniciado.');
     });
     final reagendar = AcaoOperador('Reagendar', Icons.edit_calendar_outlined, (context) async {
       final dados = await pedirDataHora(
@@ -104,9 +104,9 @@ class AcoesOperador extends StatelessWidget {
       await _executar((a) => repo.reagendar(a.id, dados.instante, dados.motivo!, a.versao), 'Recolhimento reagendado.');
     });
     final concluir = AcaoOperador('Concluir recolhimento', Icons.task_alt, principal: true, (context) async {
-      final efetivas = await pedirQuantidadesEfetivas(context, d);
-      if (efetivas == null) return;
-      await _executar((a) => repo.concluir(a.id, efetivas, a.versao), 'Recolhimento concluído.');
+      final dados = await pedirConclusao(context, d);
+      if (dados == null) return;
+      await _executar((a) => repo.concluir(a.id, dados.efetivas, dados.motivo, a.versao), 'Recolhimento concluído.');
     });
     final falha = AcaoOperador('Registrar falha', Icons.report_problem_outlined, (context) async {
       final dados = await pedirDataHora(

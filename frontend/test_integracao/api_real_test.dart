@@ -160,7 +160,9 @@ void main() {
   test('RF10: agendamento no passado é recusado e a solicitação continua SOLICITADA', () async {
     final s = await novaSolicitacao();
     final repo = solicitacoes(operador(carla));
-    final e = await falha(repo.agendar(s.id, DateTime.now().toUtc().subtract(const Duration(hours: 1)), s.versao));
+    final e = await falha(
+      repo.agendar(s.id, DateTime.now().toUtc().subtract(const Duration(hours: 1)), 'Atendimento confirmado', s.versao),
+    );
     expect(e.status, 400);
     expect(e.errosPorCampo.keys, contains('dataHora'));
     expect((await repo.detalhe(s.id)).situacao, SituacaoSolicitacao.solicitada);
@@ -170,7 +172,10 @@ void main() {
   test('RF07/RF09: operador de outro ponto não vê a solicitação; administrador não muda situação', () async {
     final s = await novaSolicitacao();
     expect((await falha(solicitacoes(operador(rita)).detalhe(s.id))).status, 404);
-    expect((await falha(solicitacoes(administrador).agendar(s.id, futuro(3, 9), s.versao))).status, 403);
+    expect(
+      (await falha(solicitacoes(administrador).agendar(s.id, futuro(3, 9), 'Atendimento confirmado', s.versao))).status,
+      403,
+    );
     await solicitacoes(morador(maria)).cancelar(s.id, 'Limpeza do teste de integração', s.versao);
   });
 
@@ -191,8 +196,9 @@ void main() {
     expect(s.itens.single.quantidadeEstimada.texto, '4');
     expect(s.historico, hasLength(1), reason: 'correção não cria linha de situação');
 
-    s = await o.agendar(s.id, futuro(2, 9), s.versao);
+    s = await o.agendar(s.id, futuro(2, 9), 'Atendimento confirmado', s.versao);
     expect(s.situacao, SituacaoSolicitacao.agendada);
+    expect(s.historico.last.motivo, 'Atendimento confirmado');
 
     // Dois contextos leem a mesma versão; o segundo envio fica desatualizado.
     final a = await o.detalhe(s.id);
@@ -202,7 +208,8 @@ void main() {
     expect(conflito.conflitoVersao, isTrue);
 
     s = await o.detalhe(s.id);
-    s = await o.iniciar(s.id, s.versao);
+    s = await o.iniciar(s.id, 'Equipe no local', s.versao);
+    expect(s.historico.last.motivo, 'Equipe no local');
     s = await o.registrarFalha(
       s.id,
       motivo: 'Morador ausente',
@@ -211,12 +218,20 @@ void main() {
       versao: s.versao,
     );
     expect(s.situacao, SituacaoSolicitacao.agendada);
-    s = await o.iniciar(s.id, s.versao);
-    final todasZero = await falha(o.concluir(s.id, {papel.materialId: Quantidade.zero}, s.versao));
+    s = await o.iniciar(s.id, 'Atendimento confirmado', s.versao);
+    final todasZero = await falha(
+      o.concluir(s.id, {papel.materialId: Quantidade.zero}, 'Atendimento confirmado', s.versao),
+    );
     expect(todasZero.status, anyOf(400, 409));
-    s = await o.concluir(s.id, {papel.materialId: const Quantidade.milesimos(3750)}, s.versao);
+    s = await o.concluir(
+      s.id,
+      {papel.materialId: const Quantidade.milesimos(3750)},
+      'Materiais conferidos',
+      s.versao,
+    );
     expect(s.situacao, SituacaoSolicitacao.concluida);
     expect(s.concluidaEm, isNotNull);
+    expect((await m.detalhe(s.id)).historico.last.motivo, 'Materiais conferidos');
     expect(s.itens.single.quantidadeEfetiva?.texto, '3,75');
     expect(s.historico.map((h) => h.situacaoNova), [
       SituacaoSolicitacao.solicitada,

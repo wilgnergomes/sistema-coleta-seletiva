@@ -733,6 +733,7 @@ paths:
             schema: { $ref: '#/components/schemas/AgendamentoEntrada' }
             example:
               dataHora: '2026-11-03T09:00:00-03:00'
+              motivo: Morador disponível no período da manhã
               versao: 0
       responses:
         '200': { $ref: '#/components/responses/SolicitacaoAtualizada' }
@@ -827,8 +828,9 @@ paths:
         required: true
         content:
           application/json:
-            schema: { $ref: '#/components/schemas/VersaoEntrada' }
+            schema: { $ref: '#/components/schemas/MotivoEntrada' }
             example:
+              motivo: Equipe chegou e recebeu o material
               versao: 1
       responses:
         '200': { $ref: '#/components/responses/SolicitacaoAtualizada' }
@@ -869,6 +871,7 @@ paths:
               itens:
                 - { materialId: 1, quantidadeEfetiva: 5 }
                 - { materialId: 2, quantidadeEfetiva: 0 }
+              motivo: Todos os materiais foram conferidos
               versao: 2
       responses:
         '200': { $ref: '#/components/responses/SolicitacaoAtualizada' }
@@ -1366,7 +1369,7 @@ components:
         situacaoNova: { $ref: '#/components/schemas/SituacaoSolicitacao' }
         data: { type: string, format: date-time }
         responsavel: { $ref: '#/components/schemas/Responsavel' }
-        motivo: { type: string, maxLength: 500, nullable: true, description: 'Motivo informado pelo ator ou registrado pelo sistema. Pode ser nulo na criação e em registros anteriores.' }
+        motivo: { type: string, maxLength: 500, nullable: true, description: 'Justificativa registrada na transição. Pode ser nula na criação e em registros anteriores.' }
         agendamento: { type: string, format: date-time, nullable: true }
         informacoesTentativa: { type: string, maxLength: 500, nullable: true }
     Solicitacao:
@@ -1398,15 +1401,11 @@ components:
               items: { $ref: '#/components/schemas/Historico' }
 
     # ------------------------------------------------ ações de situação
-    VersaoEntrada:
-      type: object
-      required: [versao]
-      properties:
-        versao: { type: integer, minimum: 0 }
     AgendamentoEntrada:
       type: object
-      required: [dataHora, versao]
+      required: [dataHora, motivo, versao]
       properties:
+        motivo: { type: string, minLength: 1, maxLength: 500 }
         dataHora: { type: string, format: date-time, description: 'Data e hora futuras, com offset.' }
         versao: { type: integer, minimum: 0 }
     MotivoEntrada:
@@ -1417,8 +1416,9 @@ components:
         versao: { type: integer, minimum: 0 }
     ConclusaoEntrada:
       type: object
-      required: [itens, versao]
+      required: [itens, motivo, versao]
       properties:
+        motivo: { type: string, minLength: 1, maxLength: 500 }
         itens:
           type: array
           minItems: 1

@@ -90,7 +90,7 @@ class ExecucaoIntegracaoTest extends IntegracaoBase {
     }
 
     private static String versao(int versao) {
-        return "{\"versao\": " + versao + "}";
+        return "{\"motivo\": \"Equipe no local\", \"versao\": " + versao + "}";
     }
 
     private static String efetiva(int materialId, String quantidade) {
@@ -98,7 +98,7 @@ class ExecucaoIntegracaoTest extends IntegracaoBase {
     }
 
     private static String conclusao(int versao, String... itens) {
-        return "{\"itens\": [" + String.join(", ", itens) + "], \"versao\": " + versao + "}";
+        return "{\"itens\": [" + String.join(", ", itens) + "], \"motivo\": \"Materiais conferidos\", \"versao\": " + versao + "}";
     }
 
     /** Conclusão válida de todos os itens: papel 5, vidro 0 (não recolhido) e pilhas 3. */
@@ -112,7 +112,7 @@ class ExecucaoIntegracaoTest extends IntegracaoBase {
 
     /** SOLICITADA -> AGENDADA, pela própria API. A versão passa a 1. */
     private void agendar() throws Exception {
-        comoOperadorA("agendamento", "{\"dataHora\": \"" + dataMarcada() + "\", \"versao\": 0}").andExpect(status().isOk());
+        comoOperadorA("agendamento", "{\"dataHora\": \"" + dataMarcada() + "\", \"motivo\": \"Disponibilidade confirmada\", \"versao\": 0}").andExpect(status().isOk());
     }
 
     /** SOLICITADA -> AGENDADA -> EM_RECOLHIMENTO, pela própria API. A versão passa a 2. */
@@ -158,7 +158,7 @@ class ExecucaoIntegracaoTest extends IntegracaoBase {
                 .andExpect(jsonPath("$.historico[2].situacaoAnterior").value("AGENDADA"))
                 .andExpect(jsonPath("$.historico[2].situacaoNova").value("EM_RECOLHIMENTO"))
                 .andExpect(jsonPath("$.historico[2].responsavel.tipo").value("OPERADOR"))
-                .andExpect(jsonPath("$.historico[2].motivo").isNotEmpty());
+                .andExpect(jsonPath("$.historico[2].motivo").value("Equipe no local"));
 
         comoOperadorA("conclusao", conclusaoValida(2))
                 .andExpect(status().isOk())
@@ -171,7 +171,7 @@ class ExecucaoIntegracaoTest extends IntegracaoBase {
                 .andExpect(jsonPath("$.historico[3].situacaoNova").value("CONCLUIDA"))
                 .andExpect(jsonPath("$.historico[3].responsavel.tipo").value("OPERADOR"))
                 .andExpect(jsonPath("$.historico[3].responsavel.id").value(operadorA))
-                .andExpect(jsonPath("$.historico[3].motivo").isNotEmpty());
+                .andExpect(jsonPath("$.historico[3].motivo").value("Materiais conferidos"));
 
         assertEquals("CONCLUIDA", situacaoNoBanco());
         assertEquals(3, versaoNoBanco());
@@ -268,8 +268,8 @@ class ExecucaoIntegracaoTest extends IntegracaoBase {
 
         comoOperadorA("conclusao", "{\"versao\": 2}").andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.erros[?(@.campo=='itens')]").exists());
-        comoOperadorA("conclusao", "{\"itens\": [], \"versao\": 2}").andExpect(status().isBadRequest());
-        comoOperadorA("conclusao", "{\"itens\": [null], \"versao\": 2}").andExpect(status().isBadRequest())
+        comoOperadorA("conclusao", "{\"itens\": [], \"motivo\": \"Materiais conferidos\", \"versao\": 2}").andExpect(status().isBadRequest());
+        comoOperadorA("conclusao", "{\"itens\": [null], \"motivo\": \"Materiais conferidos\", \"versao\": 2}").andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.erros[?(@.campo=='itens[0]')].mensagem").value("o item não pode ser nulo"));
         comoOperadorA("conclusao", conclusao(2, efetiva(papel, "-1"), efetiva(vidro, "1"), efetiva(pilhas, "1")))
                 .andExpect(status().isBadRequest())
@@ -279,10 +279,10 @@ class ExecucaoIntegracaoTest extends IntegracaoBase {
                 .andExpect(status().isBadRequest());
         comoOperadorA("conclusao", conclusao(2, efetiva(papel, "1000000000"), efetiva(vidro, "1"), efetiva(pilhas, "1")))
                 .andExpect(status().isBadRequest());
-        comoOperadorA("conclusao", "{\"itens\": [{\"materialId\": " + papel + "}], \"versao\": 2}")
+        comoOperadorA("conclusao", "{\"itens\": [{\"materialId\": " + papel + "}], \"motivo\": \"Materiais conferidos\", \"versao\": 2}")
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.erros[?(@.campo=='itens[0].quantidadeEfetiva')]").exists());
-        comoOperadorA("conclusao", "{\"itens\": [{\"quantidadeEfetiva\": 1}], \"versao\": 2}")
+        comoOperadorA("conclusao", "{\"itens\": [{\"quantidadeEfetiva\": 1}], \"motivo\": \"Materiais conferidos\", \"versao\": 2}")
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.erros[?(@.campo=='itens[0].materialId')]").exists());
         comoOperadorA("conclusao", "{\"itens\": [" + efetiva(papel, "1") + "]}").andExpect(status().isBadRequest())
@@ -364,7 +364,7 @@ class ExecucaoIntegracaoTest extends IntegracaoBase {
         comoOperadorA("conclusao", conclusaoValida(3)).andExpect(status().isConflict());
         comoOperadorA("cancelamento", "{\"motivo\": \"Tarde demais\", \"versao\": 3}").andExpect(status().isConflict());
         comoOperadorA("recusa", "{\"motivo\": \"Tarde demais\", \"versao\": 3}").andExpect(status().isConflict());
-        comoOperadorA("agendamento", "{\"dataHora\": \"" + dataMarcada() + "\", \"versao\": 3}")
+        comoOperadorA("agendamento", "{\"dataHora\": \"" + dataMarcada() + "\", \"motivo\": \"Disponibilidade confirmada\", \"versao\": 3}")
                 .andExpect(status().isConflict());
 
         assertEquals("CONCLUIDA", situacaoNoBanco());

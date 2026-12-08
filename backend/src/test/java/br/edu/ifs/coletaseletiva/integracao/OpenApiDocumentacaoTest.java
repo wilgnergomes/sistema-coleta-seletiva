@@ -153,9 +153,10 @@ class OpenApiDocumentacaoTest extends IntegracaoBase {
             Object form = json.readValue(json.writeValueAsString(exemplo), Class.forName(PACOTE_FORMS + nome));
             var violacoes = validador.validate(form);
             assertTrue(violacoes.isEmpty(), op.getKey() + ": exemplo de " + nome + " rejeitado: " + violacoes);
-            verificados.add(nome);
+            verificados.add(op.getKey());
         }
-        assertTrue(verificados.size() >= 14, "poucos corpos verificados: " + verificados);
+        assertTrue(verificados.containsAll(Set.of("POST /solicitacoes/{id}/agendamento",
+                "POST /solicitacoes/{id}/inicio", "POST /solicitacoes/{id}/conclusao")));
     }
 
     // ---------- contrato ----------

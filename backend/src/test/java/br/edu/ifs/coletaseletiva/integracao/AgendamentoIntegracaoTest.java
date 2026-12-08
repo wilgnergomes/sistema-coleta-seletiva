@@ -68,7 +68,7 @@ class AgendamentoIntegracaoTest extends IntegracaoBase {
     }
 
     private static String agendamento(String dataHora, int versao) {
-        return "{\"dataHora\": \"" + dataHora + "\", \"versao\": " + versao + "}";
+        return "{\"dataHora\": \"" + dataHora + "\", \"motivo\": \"Disponibilidade confirmada\", \"versao\": " + versao + "}";
     }
 
     private ResultActions agendar(String perfil, Integer usuarioId, int id, String corpo, String... idioma) throws Exception {
@@ -113,7 +113,7 @@ class AgendamentoIntegracaoTest extends IntegracaoBase {
                 .andExpect(jsonPath("$.historico[1].responsavel.tipo").value("OPERADOR"))
                 .andExpect(jsonPath("$.historico[1].responsavel.id").value(operadorA))
                 .andExpect(jsonPath("$.historico[1].agendamento").exists())
-                .andExpect(jsonPath("$.historico[1].motivo").isNotEmpty());
+                .andExpect(jsonPath("$.historico[1].motivo").value("Disponibilidade confirmada"));
 
         assertEquals("AGENDADA", jdbc.queryForObject(
                 "SELECT sol_tx_situacao FROM coleta.sol_solicitacao WHERE sol_nr_id = ?", String.class, solicitacao));
@@ -169,7 +169,7 @@ class AgendamentoIntegracaoTest extends IntegracaoBase {
     void rf10_corpoInvalidoRetorna400SemAlterarNada() throws Exception {
         agendarComoOperadorA("{\"versao\": 0}").andExpect(status().isBadRequest());
         agendarComoOperadorA("{\"dataHora\": \"" + futuro() + "\"}").andExpect(status().isBadRequest());
-        agendarComoOperadorA("{\"dataHora\": \"em breve\", \"versao\": 0}").andExpect(status().isBadRequest());
+        agendarComoOperadorA("{\"dataHora\": \"em breve\", \"motivo\": \"Disponibilidade confirmada\", \"versao\": 0}").andExpect(status().isBadRequest());
 
         nadaMudou();
     }

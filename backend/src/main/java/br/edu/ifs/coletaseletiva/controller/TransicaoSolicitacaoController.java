@@ -7,7 +7,6 @@ import br.edu.ifs.coletaseletiva.form.ConclusaoForm;
 import br.edu.ifs.coletaseletiva.form.FalhaForm;
 import br.edu.ifs.coletaseletiva.form.MotivoForm;
 import br.edu.ifs.coletaseletiva.form.ReagendamentoForm;
-import br.edu.ifs.coletaseletiva.form.VersaoForm;
 import br.edu.ifs.coletaseletiva.service.TransicaoSolicitacaoService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
@@ -103,7 +102,7 @@ public class TransicaoSolicitacaoController {
     @PostMapping("/inicio")
     public SolicitacaoDetalheDTO iniciar(@Parameter(hidden = true) Ator ator,
                                          @Parameter(description = "Identificador da solicitação.", example = "1") @PathVariable Integer id,
-                                         @Valid @RequestBody VersaoForm formulario) {
+                                         @Valid @RequestBody MotivoForm formulario) {
         return service.iniciar(ator, id, formulario);
     }
 

@@ -23,7 +23,6 @@ import br.edu.ifs.coletaseletiva.form.FalhaForm;
 import br.edu.ifs.coletaseletiva.form.ItemConclusaoForm;
 import br.edu.ifs.coletaseletiva.form.MotivoForm;
 import br.edu.ifs.coletaseletiva.form.ReagendamentoForm;
-import br.edu.ifs.coletaseletiva.form.VersaoForm;
 import br.edu.ifs.coletaseletiva.mapper.SolicitacaoMapper;
 import br.edu.ifs.coletaseletiva.repository.HistoricoRepository;
 import br.edu.ifs.coletaseletiva.repository.SolicitacaoRepository;
@@ -35,7 +34,6 @@ import org.junit.jupiter.params.provider.EnumSource;
 import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
-import org.springframework.context.support.ResourceBundleMessageSource;
 
 import java.math.BigDecimal;
 import java.time.Clock;
@@ -46,7 +44,6 @@ import java.util.List;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
@@ -81,11 +78,8 @@ class TransicaoSolicitacaoServiceTest {
 
     @BeforeEach
     void preparar() {
-        ResourceBundleMessageSource mensagens = new ResourceBundleMessageSource();
-        mensagens.setBasename("messages");
-        mensagens.setDefaultEncoding("UTF-8");
         service = new TransicaoSolicitacaoService(repository, historicoRepository, operadorService, moradorService,
-                new SolicitacaoMapper(), Clock.fixed(AGORA, ZoneOffset.UTC), mensagens);
+                new SolicitacaoMapper(), Clock.fixed(AGORA, ZoneOffset.UTC));
         PontoColeta ponto = PontoColeta.builder().id(1).build();
         operador = Operador.builder().id(5).ponto(ponto).build();
         solicitacao = Solicitacao.builder().id(9).protocolo("SOL-20261110-AAAAAA")
@@ -100,7 +94,7 @@ class TransicaoSolicitacaoServiceTest {
     }
 
     private static AgendamentoForm depoisDeAgora(long segundos, int versao) {
-        return new AgendamentoForm(OffsetDateTime.ofInstant(AGORA.plusSeconds(segundos), ZoneOffset.UTC), versao);
+        return new AgendamentoForm(OffsetDateTime.ofInstant(AGORA.plusSeconds(segundos), ZoneOffset.UTC), versao, "Disponibilidade confirmada");
     }
 
     @Test
@@ -375,16 +369,16 @@ class TransicaoSolicitacaoServiceTest {
     }
 
     private static ConclusaoForm conclusao(int versao, ItemConclusaoForm... itens) {
-        return new ConclusaoForm(List.of(itens), versao);
+        return new ConclusaoForm(List.of(itens), versao, "Materiais conferidos");
     }
 
     @Test
-    void rf13_inicioSoPartindoDeAgendadaGravaHistoricoDoOperadorComMotivoAutomatico() {
+    void rf13_inicioSoPartindoDeAgendadaGravaHistoricoDoOperadorComMotivoInformado() {
         solicitacao.setSituacao(SituacaoSolicitacao.AGENDADA);
         operadorEncontraASolicitacao();
         when(historicoRepository.findBySolicitacaoIdOrderById(9)).thenReturn(List.of());
 
-        SolicitacaoDetalheDTO resposta = service.iniciar(OPERADOR, 9, new VersaoForm(0));
+        SolicitacaoDetalheDTO resposta = service.iniciar(OPERADOR, 9, new MotivoForm("Equipe no local", 0));
 
         assertEquals(SituacaoSolicitacao.EM_RECOLHIMENTO, resposta.situacao());
         ArgumentCaptor<Historico> historico = ArgumentCaptor.forClass(Historico.class);
@@ -393,7 +387,7 @@ class TransicaoSolicitacaoServiceTest {
         assertEquals(SituacaoSolicitacao.EM_RECOLHIMENTO, historico.getValue().getSituacaoNova());
         assertEquals(operador, historico.getValue().getOperador());
         assertNull(historico.getValue().getMorador());
-        assertNotNull(historico.getValue().getMotivo());
+        assertEquals("Equipe no local", historico.getValue().getMotivo());
         assertEquals(AGORA, historico.getValue().getData().toInstant());
     }
 
@@ -404,7 +398,7 @@ class TransicaoSolicitacaoServiceTest {
         operadorEncontraASolicitacao();
 
         ConflitoRegraException erro = assertThrows(ConflitoRegraException.class,
-                () -> service.iniciar(OPERADOR, 9, new VersaoForm(0)));
+                () -> service.iniciar(OPERADOR, 9, new MotivoForm("Equipe no local", 0)));
 
         assertEquals("erro.solicitacao.transicao-invalida", erro.getChave());
         verify(historicoRepository, never()).save(any());
@@ -415,12 +409,12 @@ class TransicaoSolicitacaoServiceTest {
     void rf13_inicioComVersaoDiferenteEOutroPontoEOutrosPerfis() {
         solicitacao.setSituacao(SituacaoSolicitacao.AGENDADA);
         operadorEncontraASolicitacao();
-        assertThrows(ConflitoVersaoException.class, () -> service.iniciar(OPERADOR, 9, new VersaoForm(5)));
+        assertThrows(ConflitoVersaoException.class, () -> service.iniciar(OPERADOR, 9, new MotivoForm("Equipe no local", 5)));
 
         Operador outro = Operador.builder().id(6).ponto(PontoColeta.builder().id(2).build()).build();
         when(operadorService.autorizarOperador(OPERADOR)).thenReturn(outro);
-        assertThrows(NaoEncontradoException.class, () -> service.iniciar(OPERADOR, 9, new VersaoForm(0)));
-        assertThrows(AcessoNegadoException.class, () -> service.iniciar(MORADOR, 9, new VersaoForm(0)));
+        assertThrows(NaoEncontradoException.class, () -> service.iniciar(OPERADOR, 9, new MotivoForm("Equipe no local", 0)));
+        assertThrows(AcessoNegadoException.class, () -> service.iniciar(MORADOR, 9, new MotivoForm("Equipe no local", 0)));
 
         verify(historicoRepository, never()).save(any());
     }

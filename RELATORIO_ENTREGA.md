@@ -24,7 +24,7 @@ A interface Flutter Web consome a API pelo Caddy e adapta a navegação para com
 | Ponto, material e material aceito | Um ponto aceita vários materiais e um material pode ser aceito em vários pontos. Cada par é único e pode ter observação e limite positivo. |
 | Operador | Cada operador pertence a um ponto. Um ponto pode ter vários operadores. |
 | Solicitação e item | A solicitação tem protocolo único, morador, ponto e cópia do endereço. Cada item tem material, cópia da unidade, quantidade estimada e quantidade efetiva quando concluído. O material aparece uma vez por solicitação. |
-| Histórico | Cada evento pertence à solicitação e registra situações, data com fuso, responsável e detalhes da operação. O responsável é um morador ou um operador. |
+| Histórico | Cada evento pertence à solicitação e registra situações, data com fuso, responsável e justificativa informada pelo ator em cada transição. O responsável é um morador ou um operador. |
 
 [Modelo em DBML](backend/docs/diagramas/entidade-relacionamento-fisico/der-unificado.dbml) · [Migrações Flyway](backend/src/main/resources/db/migration)
 

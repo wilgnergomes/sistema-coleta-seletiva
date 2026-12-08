@@ -88,7 +88,7 @@ class ReagendamentoIntegracaoTest extends IntegracaoBase {
     }
 
     private static String versao(int versao) {
-        return "{\"versao\": " + versao + "}";
+        return "{\"motivo\": \"Equipe no local\", \"versao\": " + versao + "}";
     }
 
     private static String reagendamento(OffsetDateTime dataHora, String motivo, int versao) {
@@ -105,7 +105,7 @@ class ReagendamentoIntegracaoTest extends IntegracaoBase {
 
     /** SOLICITADA -> AGENDADA para a primeira data. A versão passa a 1. */
     private void agendar() throws Exception {
-        comoOperadorA("agendamento", "{\"dataHora\": \"" + primeiraData + "\", \"versao\": 0}").andExpect(status().isOk());
+        comoOperadorA("agendamento", "{\"dataHora\": \"" + primeiraData + "\", \"motivo\": \"Disponibilidade confirmada\", \"versao\": 0}").andExpect(status().isOk());
     }
 
     /** SOLICITADA -> AGENDADA -> EM_RECOLHIMENTO, pela própria API. A versão passa a 2. */
@@ -286,7 +286,7 @@ class ReagendamentoIntegracaoTest extends IntegracaoBase {
 
         // Depois da falha a solicitação volta ao fluxo: inicia de novo e conclui.
         comoOperadorA("inicio", versao(3)).andExpect(status().isOk());
-        comoOperadorA("conclusao", "{\"itens\": [{\"materialId\": " + papel + ", \"quantidadeEfetiva\": 2}], \"versao\": 4}")
+        comoOperadorA("conclusao", "{\"itens\": [{\"materialId\": " + papel + ", \"quantidadeEfetiva\": 2}], \"motivo\": \"Materiais conferidos\", \"versao\": 4}")
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.situacao").value("CONCLUIDA"))
                 .andExpect(jsonPath("$.versao").value(5))

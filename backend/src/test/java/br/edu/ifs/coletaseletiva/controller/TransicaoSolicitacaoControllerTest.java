@@ -12,7 +12,6 @@ import br.edu.ifs.coletaseletiva.exception.NaoEncontradoException;
 import br.edu.ifs.coletaseletiva.exception.ParametroInvalidoException;
 import br.edu.ifs.coletaseletiva.form.AgendamentoForm;
 import br.edu.ifs.coletaseletiva.form.ConclusaoForm;
-import br.edu.ifs.coletaseletiva.form.VersaoForm;
 import br.edu.ifs.coletaseletiva.form.MotivoForm;
 import br.edu.ifs.coletaseletiva.form.ReagendamentoForm;
 import br.edu.ifs.coletaseletiva.form.FalhaForm;
@@ -43,13 +42,24 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @WebMvcTest(TransicaoSolicitacaoController.class)
 class TransicaoSolicitacaoControllerTest {
 
-    private static final String VALIDO = "{\"dataHora\": \"2026-11-20T09:00:00-03:00\", \"versao\": 0}";
+    private static final String VALIDO = "{\"dataHora\": \"2026-11-20T09:00:00-03:00\", \"motivo\": \"Disponibilidade confirmada\", \"versao\": 0}";
 
     @Autowired
     private MockMvc mockMvc;
 
     @MockitoBean
     private TransicaoSolicitacaoService service;
+
+    @Test
+    void rn03_rejeitaMotivoAusenteOuEmBrancoNasTresAcoes() throws Exception {
+        agendar("{\"dataHora\": \"2026-11-20T09:00:00-03:00\", \"versao\": 0}")
+                .andExpect(status().isBadRequest()).andExpect(jsonPath("$.erros[?(@.campo=='motivo')]").exists());
+        acaoDoOperador("inicio", "{\"motivo\": \"  \", \"versao\": 1}")
+                .andExpect(status().isBadRequest()).andExpect(jsonPath("$.erros[?(@.campo=='motivo')]").exists());
+        acaoDoOperador("conclusao", "{\"itens\": [{\"materialId\": 1, \"quantidadeEfetiva\": 5}], \"versao\": 2}")
+                .andExpect(status().isBadRequest()).andExpect(jsonPath("$.erros[?(@.campo=='motivo')]").exists());
+        verifyNoInteractions(service);
+    }
 
     private ResultActions agendar(String corpo, String... idioma) throws Exception {
         var requisicao = post("/solicitacoes/9/agendamento").header("X-Perfil", "OPERADOR").header("X-Usuario-Id", "5")
@@ -286,13 +296,13 @@ class TransicaoSolicitacaoControllerTest {
 
     @Test
     void rf13_inicioValidoRetorna200ComEmRecolhimento() throws Exception {
-        when(service.iniciar(any(Ator.class), eq(9), any(VersaoForm.class)))
+        when(service.iniciar(any(Ator.class), eq(9), any(MotivoForm.class)))
                 .thenReturn(detalheEm(SituacaoSolicitacao.EM_RECOLHIMENTO, 2));
 
-        acaoDoOperador("inicio", "{\"versao\": 1}").andExpect(status().isOk())
+        acaoDoOperador("inicio", "{\"motivo\": \"Equipe no local\", \"versao\": 1}").andExpect(status().isOk())
                 .andExpect(jsonPath("$.situacao").value("EM_RECOLHIMENTO")).andExpect(jsonPath("$.versao").value(2));
 
-        ArgumentCaptor<VersaoForm> form = ArgumentCaptor.forClass(VersaoForm.class);
+        ArgumentCaptor<MotivoForm> form = ArgumentCaptor.forClass(MotivoForm.class);
         verify(service).iniciar(any(Ator.class), eq(9), form.capture());
         assertEquals(1, form.getValue().versao());
     }
@@ -312,7 +322,7 @@ class TransicaoSolicitacaoControllerTest {
                 .thenReturn(detalheEm(SituacaoSolicitacao.CONCLUIDA, 3));
 
         acaoDoOperador("conclusao", "{\"itens\": [{\"materialId\": 1, \"quantidadeEfetiva\": 5}, "
-                + "{\"materialId\": 2, \"quantidadeEfetiva\": 0}], \"versao\": 2}")
+                + "{\"materialId\": 2, \"quantidadeEfetiva\": 0}], \"motivo\": \"Materiais conferidos\", \"versao\": 2}")
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.situacao").value("CONCLUIDA"))
                 .andExpect(jsonPath("$.itens[0].quantidadeEfetiva").value(5));
@@ -358,7 +368,7 @@ class TransicaoSolicitacaoControllerTest {
 
     @Test
     void rf13_todasZeroRetorna400NoCampoItensEAsRegrasDeEstadoRetornam403404E409() throws Exception {
-        String corpo = "{\"itens\": [{\"materialId\": 1, \"quantidadeEfetiva\": 0}], \"versao\": 0}";
+        String corpo = "{\"itens\": [{\"materialId\": 1, \"quantidadeEfetiva\": 0}], \"motivo\": \"Materiais conferidos\", \"versao\": 0}";
         when(service.concluir(any(Ator.class), eq(9), any(ConclusaoForm.class)))
                 .thenThrow(new ParametroInvalidoException("itens", "erro.solicitacao.conclusao-sem-quantidade-positiva"))
                 .thenThrow(new AcessoNegadoException("erro.solicitacao.somente-operador"))

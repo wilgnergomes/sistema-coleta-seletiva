@@ -93,7 +93,7 @@ class CancelamentoIntegracaoTest extends IntegracaoBase {
     private void agendarComoOperadorA(int versao) throws Exception {
         mockMvc.perform(post("/solicitacoes/" + solicitacao + "/agendamento").header("X-Perfil", "OPERADOR")
                         .header("X-Usuario-Id", String.valueOf(operadorA)).contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"dataHora\": \"" + dataMarcada() + "\", \"versao\": " + versao + "}"))
+                        .content("{\"dataHora\": \"" + dataMarcada() + "\", \"motivo\": \"Disponibilidade confirmada\", \"versao\": " + versao + "}"))
                 .andExpect(status().isOk());
     }
 
@@ -227,7 +227,7 @@ class CancelamentoIntegracaoTest extends IntegracaoBase {
         cancelarComoMaria(cancelamento(MOTIVO, 2)).andExpect(status().isConflict());
         mockMvc.perform(post("/solicitacoes/" + solicitacao + "/agendamento").header("X-Perfil", "OPERADOR")
                         .header("X-Usuario-Id", String.valueOf(operadorA)).contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"dataHora\": \"" + dataMarcada() + "\", \"versao\": 2}"))
+                        .content("{\"dataHora\": \"" + dataMarcada() + "\", \"motivo\": \"Disponibilidade confirmada\", \"versao\": 2}"))
                 .andExpect(status().isConflict())
                 .andExpect(jsonPath("$.mensagem").value("A solicitação está CANCELADA e não pode passar para AGENDADA."));
         mockMvc.perform(post("/solicitacoes/" + solicitacao + "/recusa").header("X-Perfil", "OPERADOR")
@@ -288,7 +288,7 @@ class CancelamentoIntegracaoTest extends IntegracaoBase {
                     default -> mockMvc.perform(post("/solicitacoes/" + solicitacao + "/agendamento")
                             .header("X-Perfil", "OPERADOR").header("X-Usuario-Id", String.valueOf(operadorA))
                             .contentType(MediaType.APPLICATION_JSON)
-                            .content("{\"dataHora\": \"" + dataMarcada() + "\", \"versao\": 0}"));
+                            .content("{\"dataHora\": \"" + dataMarcada() + "\", \"motivo\": \"Disponibilidade confirmada\", \"versao\": 0}"));
                 };
                 return resposta.andReturn().getResponse().getStatus();
             };

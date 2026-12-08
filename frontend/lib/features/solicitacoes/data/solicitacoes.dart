@@ -277,8 +277,8 @@ class RepositorioSolicitacoes {
     'versao': versao,
   });
 
-  Future<SolicitacaoDetalhe> agendar(int id, DateTime dataHora, int versao) =>
-      _acao(id, 'agendamento', {'dataHora': _iso(dataHora), 'versao': versao});
+  Future<SolicitacaoDetalhe> agendar(int id, DateTime dataHora, String motivo, int versao) =>
+      _acao(id, 'agendamento', {'dataHora': _iso(dataHora), 'motivo': motivo.trim(), 'versao': versao});
 
   Future<SolicitacaoDetalhe> recusar(int id, String motivo, int versao) =>
       _acao(id, 'recusa', {'motivo': motivo.trim(), 'versao': versao});
@@ -286,14 +286,17 @@ class RepositorioSolicitacoes {
   Future<SolicitacaoDetalhe> cancelar(int id, String motivo, int versao) =>
       _acao(id, 'cancelamento', {'motivo': motivo.trim(), 'versao': versao});
 
-  Future<SolicitacaoDetalhe> iniciar(int id, int versao) => _acao(id, 'inicio', {'versao': versao});
+  Future<SolicitacaoDetalhe> iniciar(int id, String motivo, int versao) =>
+      _acao(id, 'inicio', {'motivo': motivo.trim(), 'versao': versao});
 
-  Future<SolicitacaoDetalhe> concluir(int id, Map<int, Quantidade> efetivas, int versao) => _acao(id, 'conclusao', {
-    'versao': versao,
-    'itens': [
-      for (final e in efetivas.entries) {'materialId': e.key, 'quantidadeEfetiva': e.value.comoNumero},
-    ],
-  });
+  Future<SolicitacaoDetalhe> concluir(int id, Map<int, Quantidade> efetivas, String motivo, int versao) =>
+      _acao(id, 'conclusao', {
+        'motivo': motivo.trim(),
+        'versao': versao,
+        'itens': [
+          for (final e in efetivas.entries) {'materialId': e.key, 'quantidadeEfetiva': e.value.comoNumero},
+        ],
+      });
 
   Future<SolicitacaoDetalhe> reagendar(int id, DateTime dataHora, String motivo, int versao) =>
       _acao(id, 'reagendamento', {'dataHora': _iso(dataHora), 'motivo': motivo.trim(), 'versao': versao});
