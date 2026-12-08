@@ -68,3 +68,13 @@ Os resultados abaixo correspondem às execuções registradas nas referências d
 Conforme os READMEs, inicie o PostgreSQL, execute a API com o perfil `demo`, gere o build do Flutter Web e sirva-o com o Caddy. O roteiro identifica os atores fictícios e propõe a ordem das ações para demonstrar o fluxo.
 
 [Executar o backend](backend/README.md#como-executar) · [Executar o frontend](frontend/README.md#executar-a-demonstração-build-release) · [Roteiro de demonstração](frontend/docs/ROTEIRO_DEMONSTRACAO.md)
+
+### Participação e defesa oral
+
+O README identifica Wilgner Gomes. O histórico usa as assinaturas `Wilgner` e `Wilgner S. Gomes` com o mesmo endereço de e-mail. Para verificar autoria e alterações a partir da raiz do repositório, use `git log --format=short --stat`. Cada integrante deve conseguir mostrar a parte do código que desenvolveu, explicar o requisito correspondente e apontar o teste que verifica a regra.
+
+| Parte a explicar | Onde acompanhar o código |
+|---|---|
+| RF08 e RN01 · Solicitação com itens e material incompatível | Siga o formulário até o controller e o serviço. No serviço, mostre as verificações do ponto, dos materiais aceitos e das quantidades. [Formulário](frontend/lib/features/solicitacoes/ui/formulario_solicitacao.dart) · [Controller](backend/src/main/java/br/edu/ifs/coletaseletiva/controller/SolicitacaoController.java) · [Serviço](backend/src/main/java/br/edu/ifs/coletaseletiva/service/SolicitacaoService.java) |
+| RF10–RF14 e RN06 · Mudança de situação | Mostre a validação do operador, a conferência da versão e a gravação do histórico na mesma transação. Explique o teste que força uma falha nessa gravação. [Transições](backend/src/main/java/br/edu/ifs/coletaseletiva/service/TransicaoSolicitacaoService.java) · [Teste de rollback](backend/src/test/java/br/edu/ifs/coletaseletiva/integracao/TransicaoRollbackIntegracaoTest.java) |
+| RF15 · Indicadores | Mostre quais datas filtram as contagens e os totais. Explique como a consulta separa unidades e soma as quantidades efetivas dos pedidos concluídos. [Consulta do resumo](backend/src/main/java/br/edu/ifs/coletaseletiva/repository/ResumoGerencialRepository.java) · [Teste dos indicadores](backend/src/test/java/br/edu/ifs/coletaseletiva/integracao/ResumoGerencialIntegracaoTest.java) |

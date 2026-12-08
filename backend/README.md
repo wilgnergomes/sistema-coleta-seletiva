@@ -462,8 +462,6 @@ Fluxo de trabalho da equipe (branches, commits e Pull Requests): veja o [CONTRIB
 | Nome | GitHub |
 |---|---|
 | _Wilgner_ | [@wilgnergomes](https://github.com/wilgnergomes) |
-| _Nome do integrante_ | [@usuario](https://github.com/usuario) |
-| _Nome do integrante_ | [@usuario](https://github.com/usuario) |
 
 ---
 
