@@ -16,7 +16,7 @@ public record HistoricoDTO(
         OffsetDateTime data,
         @Schema(description = "Quem fez a mudança: um morador ou um operador.")
         ResponsavelDTO responsavel,
-        @Schema(description = "Justificativa, quando a ação exige uma. Nulo nos demais casos.")
+        @Schema(description = "Motivo informado pelo ator ou registrado pelo sistema. Pode ser nulo na criação e em registros anteriores.")
         String motivo,
         @Schema(description = "Data e hora marcadas, nas ações de agendamento. Nulo nos demais casos.")
         OffsetDateTime agendamento,

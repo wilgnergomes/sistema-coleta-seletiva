@@ -112,7 +112,8 @@ class AgendamentoIntegracaoTest extends IntegracaoBase {
                 .andExpect(jsonPath("$.historico[1].situacaoNova").value("AGENDADA"))
                 .andExpect(jsonPath("$.historico[1].responsavel.tipo").value("OPERADOR"))
                 .andExpect(jsonPath("$.historico[1].responsavel.id").value(operadorA))
-                .andExpect(jsonPath("$.historico[1].agendamento").exists());
+                .andExpect(jsonPath("$.historico[1].agendamento").exists())
+                .andExpect(jsonPath("$.historico[1].motivo").isNotEmpty());
 
         assertEquals("AGENDADA", jdbc.queryForObject(
                 "SELECT sol_tx_situacao FROM coleta.sol_solicitacao WHERE sol_nr_id = ?", String.class, solicitacao));

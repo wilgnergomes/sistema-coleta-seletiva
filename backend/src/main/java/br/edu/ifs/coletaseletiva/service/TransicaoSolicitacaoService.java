@@ -26,6 +26,8 @@ import br.edu.ifs.coletaseletiva.mapper.SolicitacaoMapper;
 import br.edu.ifs.coletaseletiva.repository.HistoricoRepository;
 import br.edu.ifs.coletaseletiva.repository.SolicitacaoRepository;
 import lombok.RequiredArgsConstructor;
+import org.springframework.context.MessageSource;
+import org.springframework.context.i18n.LocaleContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -56,6 +58,7 @@ public class TransicaoSolicitacaoService {
     private final MoradorService moradorService;
     private final SolicitacaoMapper mapper;
     private final Clock relogio;
+    private final MessageSource mensagens;
 
     /**
      * RF10: o operador ativo do ponto aceita a solicitação e marca a data. Só SOLICITADA -> AGENDADA; o reagendamento
@@ -72,8 +75,8 @@ public class TransicaoSolicitacaoService {
         exigirVersao(solicitacao, formulario.versao());
 
         solicitacao.setAgendadaPara(formulario.dataHora());
-        return aplicar(solicitacao, SituacaoSolicitacao.AGENDADA, Responsavel.de(operador), agora, null,
-                formulario.dataHora());
+        return aplicar(solicitacao, SituacaoSolicitacao.AGENDADA, Responsavel.de(operador), agora,
+                motivoAutomatico("historico.agendamento.motivo"), formulario.dataHora());
     }
 
     /**
@@ -126,7 +129,7 @@ public class TransicaoSolicitacaoService {
         exigirVersao(solicitacao, formulario.versao());
 
         return aplicar(solicitacao, SituacaoSolicitacao.EM_RECOLHIMENTO, Responsavel.de(operador),
-                OffsetDateTime.now(relogio), null, null);
+                OffsetDateTime.now(relogio), motivoAutomatico("historico.inicio.motivo"), null);
     }
 
     /**
@@ -149,7 +152,8 @@ public class TransicaoSolicitacaoService {
 
         OffsetDateTime agora = OffsetDateTime.now(relogio);
         solicitacao.setConcluidaEm(agora);
-        return aplicar(solicitacao, SituacaoSolicitacao.CONCLUIDA, Responsavel.de(operador), agora, null, null);
+        return aplicar(solicitacao, SituacaoSolicitacao.CONCLUIDA, Responsavel.de(operador), agora,
+                motivoAutomatico("historico.conclusao.motivo"), null);
     }
 
     /**
@@ -200,6 +204,10 @@ public class TransicaoSolicitacaoService {
     // =====================================================================
     // apoio compartilhado pelas ações de situação
     // =====================================================================
+
+    private String motivoAutomatico(String chave) {
+        return mensagens.getMessage(chave, null, LocaleContextHolder.getLocale());
+    }
 
     /** Só o operador existente e ativo age (o administrador não pode ser responsável do histórico, ADR 0011). */
     private Operador operadorDoAtor(Ator ator) {

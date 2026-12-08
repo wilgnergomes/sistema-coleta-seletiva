@@ -1356,7 +1356,7 @@ components:
         situacaoNova: { $ref: '#/components/schemas/SituacaoSolicitacao' }
         data: { type: string, format: date-time }
         responsavel: { $ref: '#/components/schemas/Responsavel' }
-        motivo: { type: string, maxLength: 500, nullable: true }
+        motivo: { type: string, maxLength: 500, nullable: true, description: 'Motivo informado pelo ator ou registrado pelo sistema. Pode ser nulo na criação e em registros anteriores.' }
         agendamento: { type: string, format: date-time, nullable: true }
         informacoesTentativa: { type: string, maxLength: 500, nullable: true }
     Solicitacao:

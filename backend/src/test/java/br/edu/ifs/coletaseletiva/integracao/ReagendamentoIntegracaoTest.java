@@ -178,7 +178,11 @@ class ReagendamentoIntegracaoTest extends IntegracaoBase {
         assertEquals(true, agendadaParaNoBanco(terceira));
         assertEquals(3, versaoNoBanco());
         assertEquals(List.of("Primeiro motivo", "Segundo motivo"), jdbc.queryForList(
-                "SELECT his_tx_motivo FROM coleta.his_historico WHERE his_tx_motivo IS NOT NULL ORDER BY his_nr_id", String.class));
+                """
+                SELECT his_tx_motivo FROM coleta.his_historico
+                WHERE his_tx_situacao_anterior = 'AGENDADA' AND his_tx_situacao_nova = 'AGENDADA'
+                ORDER BY his_nr_id
+                """, String.class));
     }
 
     @Test

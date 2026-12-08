@@ -35,6 +35,7 @@ import org.junit.jupiter.params.provider.EnumSource;
 import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.context.support.ResourceBundleMessageSource;
 
 import java.math.BigDecimal;
 import java.time.Clock;
@@ -45,6 +46,7 @@ import java.util.List;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
@@ -79,8 +81,11 @@ class TransicaoSolicitacaoServiceTest {
 
     @BeforeEach
     void preparar() {
+        ResourceBundleMessageSource mensagens = new ResourceBundleMessageSource();
+        mensagens.setBasename("messages");
+        mensagens.setDefaultEncoding("UTF-8");
         service = new TransicaoSolicitacaoService(repository, historicoRepository, operadorService, moradorService,
-                new SolicitacaoMapper(), Clock.fixed(AGORA, ZoneOffset.UTC));
+                new SolicitacaoMapper(), Clock.fixed(AGORA, ZoneOffset.UTC), mensagens);
         PontoColeta ponto = PontoColeta.builder().id(1).build();
         operador = Operador.builder().id(5).ponto(ponto).build();
         solicitacao = Solicitacao.builder().id(9).protocolo("SOL-20261110-AAAAAA")
@@ -374,7 +379,7 @@ class TransicaoSolicitacaoServiceTest {
     }
 
     @Test
-    void rf13_inicioSoPartindoDeAgendadaGravaHistoricoDoOperadorSemMotivoNemAgendamento() {
+    void rf13_inicioSoPartindoDeAgendadaGravaHistoricoDoOperadorComMotivoAutomatico() {
         solicitacao.setSituacao(SituacaoSolicitacao.AGENDADA);
         operadorEncontraASolicitacao();
         when(historicoRepository.findBySolicitacaoIdOrderById(9)).thenReturn(List.of());
@@ -388,7 +393,7 @@ class TransicaoSolicitacaoServiceTest {
         assertEquals(SituacaoSolicitacao.EM_RECOLHIMENTO, historico.getValue().getSituacaoNova());
         assertEquals(operador, historico.getValue().getOperador());
         assertNull(historico.getValue().getMorador());
-        assertNull(historico.getValue().getMotivo());
+        assertNotNull(historico.getValue().getMotivo());
         assertEquals(AGORA, historico.getValue().getData().toInstant());
     }
 

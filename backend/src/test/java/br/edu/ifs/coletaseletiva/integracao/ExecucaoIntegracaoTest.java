@@ -157,7 +157,8 @@ class ExecucaoIntegracaoTest extends IntegracaoBase {
                 .andExpect(jsonPath("$.versao").value(2))
                 .andExpect(jsonPath("$.historico[2].situacaoAnterior").value("AGENDADA"))
                 .andExpect(jsonPath("$.historico[2].situacaoNova").value("EM_RECOLHIMENTO"))
-                .andExpect(jsonPath("$.historico[2].responsavel.tipo").value("OPERADOR"));
+                .andExpect(jsonPath("$.historico[2].responsavel.tipo").value("OPERADOR"))
+                .andExpect(jsonPath("$.historico[2].motivo").isNotEmpty());
 
         comoOperadorA("conclusao", conclusaoValida(2))
                 .andExpect(status().isOk())
@@ -169,7 +170,8 @@ class ExecucaoIntegracaoTest extends IntegracaoBase {
                 .andExpect(jsonPath("$.historico[3].situacaoAnterior").value("EM_RECOLHIMENTO"))
                 .andExpect(jsonPath("$.historico[3].situacaoNova").value("CONCLUIDA"))
                 .andExpect(jsonPath("$.historico[3].responsavel.tipo").value("OPERADOR"))
-                .andExpect(jsonPath("$.historico[3].responsavel.id").value(operadorA));
+                .andExpect(jsonPath("$.historico[3].responsavel.id").value(operadorA))
+                .andExpect(jsonPath("$.historico[3].motivo").isNotEmpty());
 
         assertEquals("CONCLUIDA", situacaoNoBanco());
         assertEquals(3, versaoNoBanco());
